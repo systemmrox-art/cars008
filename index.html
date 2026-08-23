@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CARS0008 | Music Album</title>
+    <style>
+        /* বেসিক স্টাইল */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background-color: #ffffff;
+            color: #000000;
+        }
+
+        /* ----- প্রথম পেজ (Welcome Section) এর ডিজাইন ----- */
+        #welcome-section {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow: hidden;
+            background-color: #000000; /* ভিডিও লোড হওয়ার আগে ব্যাকগ্রাউন্ড কালো থাকবে */
+        }
+
+        /* ব্যাকগ্রাউন্ড ভিডিওর স্টাইল */
+        #bg-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            z-index: 1;
+            object-fit: cover;
+        }
+
+        /* ভিডিওর ওপর একটি হালকা কালো আস্তরণ (Dark Overlay) যাতে কন্টেন্টগুলো স্পষ্ট দেখা যায় */
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.65); /* কালচে ভাব কমানোর জন্য ০.৬৫ থেকে কমাতে বা বাড়াতে পারেন */
+            z-index: 2;
+        }
+
+        /* প্রথম পেজের সমস্ত কন্টেন্ট ভিডিওর উপরে দেখানোর জন্য z-index ব্যবহার করা হয়েছে */
+        .welcome-content {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* ব্যাকগ্রাউন্ড ভিডিও আপলোড করার অপশন */
+        .video-upload-label {
+            font-size: 11px;
+            color: #b3b3b3;
+            background: rgba(40, 40, 40, 0.8);
+            padding: 4px 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 12px;
+            border: 1px solid #444;
+            transition: 0.2s;
+        }
+        .video-upload-label:hover {
+            background: rgba(60, 60, 60, 0.9);
+            color: #ffffff;
+        }
+
+        .brand-title {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-align: center;
+            color: #ffffff;
+        }
+
+        /* অ্যালবামের ছবি আপলোড করার বক্স */
+        .album-art-container {
+            width: 160px;
+            height: 160px;
+            background-color: rgba(26, 26, 26, 0.8);
+            border: 2px dashed #666;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            margin-bottom: 15px;
+            transition: 0.3s;
+        }
+        .album-art-container:hover {
+            border-color: #ffffff;
+        }
+        .album-art-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+        .album-placeholder-text {
+            color: #b3b3b3;
+            font-size: 13px;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px;
+        }
+        
+        /* প্রথম পেজের মিউজিক প্লেয়ার বক্স */
+        .welcome-music-box {
+            background-color: rgba(24, 24, 24, 0.85);
+            padding: 12px 18px;
+            border-radius: 12px;
+            border: 1px solid #444;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            width: 260px;
+        }
+        .welcome-music-box .file-label {
+            font-size: 12px;
+            color: #b3b3b3;
+            cursor: pointer;
+            background: #333333;
+            padding: 5px 10px;
+            border-radius: 15px;
+            transition: 0.2s;
+        }
+        .welcome-music-box .file-label:hover {
+            background: #444444;
+            color: #ffffff;
+        }
+        .welcome-music-box audio {
+            width: 100%;
+            height: 32px;
+        }
+
+        .enter-btn {
+            padding: 12px 35px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #000000;
+            background-color: #ffffff;
+            text-decoration: none;
+            border: 2px solid #ffffff;
+            text-transform: uppercase;
+            transition: 0.3s;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .enter-btn:hover {
+            background-color: #000000;
+            color: #ffffff;
+            color: #ffffff; /* হোভার করলে টেক্সট সাদা হবে */
+        }
+
+        /* ----- দ্বিতীয় পেজ (Music Section) এর ডিজাইন ----- */
+        #shop-section {
+            display: none; /* শুরুতে এটি লুকানো থাকবে */
+            background-color: #ffffff;
+            color: #000000;
+            min-height: 100vh;
+        }
+        .navbar {
+            background-color: #000000;
+            color: #ffffff;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar h2 { margin: 0; font-size: 18px; letter-spacing: 1px; }
+        .nav-btn {
+            background-color: #ffffff;
+            color: #000000;
+            text-decoration: none;
+            padding: 8px 15px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+        }
+        
+        /* মিউজিক গ্রিড কন্টেইনার (পাশাপাশি ২টি) */
+        .product-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 15px;
+            max-width: 800px;
+            margin: 20px auto;
+        }
+        .product-card {
+            border: 2px solid #000000;
+            padding: 12px;
+            background-color: #121212; /* স্পটিফাই স্টাইল ডার্ক কার্ড */
+            color: #ffffff;
+            text-align: center;
+            border-radius: 8px;
+        }
+        .image-placeholder {
+            width: 100%;
+            height: 160px;
+            background-color: #282828;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .image-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .song-title-input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #333;
+            background-color: #242424;
+            color: #ffffff;
+            box-sizing: border-box;
+            font-size: 14px;
+            text-align: center;
+            border-radius: 4px;
+        }
+        .song-title-input::placeholder {
+            color: #b3b3b3;
+        }
+
+        /* স্পটিফাই স্টাইল মিউজিক প্লেয়ার কন্ট্রোল */
+        .spotify-player {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #181818;
+            padding: 8px 12px;
+            border-radius: 30px;
+            border: 1px solid #333;
+        }
+        .file-label {
+            font-size: 12px;
+            color: #b3b3b3;
+            cursor: pointer;
+            background: #282828;
+            padding: 5px 10px;
+            border-radius: 15px;
+            transition: 0.2s;
+        }
+        .file-label:hover {
+            background: #383838;
+            color: #ffffff;
+        }
+        audio {
+            width: 140px;
+            height: 32px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Welcome Section (প্রথম পেজ) -->
+    <div id="welcome-section">
+        <!-- ব্যাকগ্রাউন্ড ভিডিও ট্যাগ -->
+        <video id="bg-video" autoplay muted loop playsinline></video>
+        <div class="video-overlay"></div>
+
+        <div class="welcome-content">
+            <!-- ব্যাকগ্রাউন্ড ভিডিও দেওয়ার অপশন -->
+            <label class="video-upload-label">
+                🎬 ব্যাকগ্রাউন্ড ভিডিও দিন
+                <input type="file" accept="video/*" style="display: none;" onchange="loadBgVideo(event)">
+            </label>
+
+            <div class="brand-title">CARS0008</div>
+            
+            <!-- অ্যালবামের ছবি আপলোড করার বক্স -->
+            <label class="album-art-container" title="অ্যালবামের ছবি দিতে এখানে ক্লিক করুন">
+                <span class="album-placeholder-text">🖼️ অ্যালবামের ছবি দিন</span>
+                <input type="file" accept="image/*" style="display: none;" onchange="previewWelcomeAlbum(event)">
+                <img id="welcome-album-img" src="" alt="Album Art">
+            </label>
+
+            <!-- এন্টার পেজের মিউজিক প্লেয়ার অপশন -->
+            <div class="welcome-music-box">
+                <label class="file-label">
+                    🎵 অ্যালবামের গান দিন
+                    <input type="file" accept="audio/*" style="display: none;" onchange="loadWelcomeAudio(event)">
+                </label>
+                <audio id="welcome-audio" controls></audio>
+            </div>
+
+            <button class="enter-btn" onclick="enterShop()">Enter</button>
+        </div>
+    </div>
+
+    <!-- Music Section (দ্বিতীয় পেজ) -->
+    <div id="shop-section">
+        <div class="navbar">
+            <button class="nav-btn" onclick="goBack()">Back</button>
+            <h2>CARS0008</h2>
+            <a href="#" class="nav-btn" style="text-decoration:none;">Library</a>
+        </div>
+
+        <div class="product-container" id="product-list">
+            <!-- গান ও গ্রাফিক্স কার্ডগুলো অটোমেটিক জেনারেট হবে -->
+        </div>
+    </div>
+
+    <script>
+        // --- পেজ পরিবর্তনের কোড ---
+        function enterShop() {
+            document.getElementById('welcome-section').style.display = 'none';
+            document.getElementById('shop-section').style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+
+        function goBack() {
+            document.getElementById('shop-section').style.display = 'none';
+            document.getElementById('welcome-section').style.display = 'flex';
+            window.scrollTo(0, 0);
+        }
+
+        // --- ব্যাকগ্রাউন্ড ভিডিও লোড করার ফাংশন ---
+        function loadBgVideo(event) {
+            var videoTag = document.getElementById('bg-video');
+            var file = event.target.files[0];
+            if (file) {
+                videoTag.src = URL.createObjectURL(file);
+                videoTag.load();
+                videoTag.play();
+            }
+        }
+
+        // --- প্রথম পেজের অ্যালবামের ছবি প্রিভিউ করার ফাংশন ---
+        function previewWelcomeAlbum(event) {
+            var reader = new FileReader();
+            reader.onload = function() {
+                var output = document.getElementById('welcome-album-img');
+                output.src = reader.result;
+                output.style.display = "block";
+                event.target.previousElementSibling.style.display = "none";
+            }
+            if (event.target.files[0]) {
+                reader.readAsDataURL(event.target.files[0]);
+            }
+        }
+
+        // --- প্রথম পেজের অডিও লোড করার ফাংশন ---
+        function loadWelcomeAudio(event) {
+            var audioTag = document.getElementById('welcome-audio');
+            var file = event.target.files[0];
+            if (file) {
+                audioTag.src = URL.createObjectURL(file);
+                audioTag.load();
+            }
+        }
+
+        // --- গান ও কভার আর্ট আপলোড এবং প্লে করার কোড ---
+        function previewImage(event, imgId) {
+            var reader = new FileReader();
+            reader.onload = function() {
+                var output = document.getElementById(imgId);
+                output.src = reader.result;
+                output.style.display = "block"; 
+            }
+            if (event.target.files[0]) {
+                reader.readAsDataURL(event.target.files[0]);
+            }
+        }
+
+        function loadAudio(event, audioId) {
+            var audioTag = document.getElementById(audioId);
+            var file = event.target.files[0];
+            if (file) {
+                audioTag.src = URL.createObjectURL(file);
+                audioTag.load();
+            }
+        }
+
+        // --- ২০টি স্পটিফাই স্টাইল মিউজিক কার্ড তৈরি করার কোড ---
+        window.onload = function() {
+            let productList = document.getElementById("product-list");
+            let htmlCode = "";
+
+            let defaultGraphics = "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&auto=format&fit=crop&q=60";
+
+            for (let i = 1; i <= 20; i++) {
+                htmlCode += `
+                    <div class="product-card">
+                        <!-- গ্রাফিক্স বা কভার আর্ট সেশন -->
+                        <label class="image-placeholder" title="কভার আর্ট পরিবর্তন করতে ক্লিক করুন">
+                            <input type="file" accept="image/*" style="display: none;" onchange="previewImage(event, 'img${i}')">
+                            <img id="img${i}" src="${defaultGraphics}" alt="Cover Art">
+                        </label>
+
+                        <!-- গানের নাম লেখার অপশন -->
+                        <input type="text" class="song-title-input" placeholder="গানের নাম লিখুন #${i}">
+
+                        <!-- স্পটিফাই স্টাইল প্লেয়ার ও গান আপলোড অপশন -->
+                        <div class="spotify-player">
+                            <label class="file-label">
+                                🎵 গান দিন
+                                <input type="file" accept="audio/*" style="display: none;" onchange="loadAudio(event, 'audio${i}')">
+                            </label>
+                            <audio id="audio${i}" controls></audio>
+                        </div>
+                    </div>
+                `;
+            }
+            productList.innerHTML = htmlCode;
+        }
+    </script>
+
+</body>
+</html>
